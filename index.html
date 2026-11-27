@@ -139,7 +139,7 @@ function kecilkanFoto(file){return new Promise((ok,no)=>{const fr=new FileReader
 let terkirim=null; /* id sesi supaya hasil yang sama tidak dikirim dua kali */
 /* ===== Kartu Murid jadi gambar Story 1080x1920 ===== */
 let lastD=null,blobKartu=null;
-const SITE="ctijje.github.io/ssk-tes-masuk";
+const SITE="tes-masuk-ssk.netlify.app";
 function muatH2C(){return window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function buatKartu(){
  await muatH2C();if(document.fonts)await document.fonts.ready;
