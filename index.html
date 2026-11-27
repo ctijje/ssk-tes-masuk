@@ -159,7 +159,7 @@ function render(){const st=steps(),cur=st[step],pct=Math.round(step/(st.length-1
  else{const hasil=S.jur.map(j=>({j:j==="Lainnya"&&S.lain?S.lain:j,raw:j,k:kelasOf(j)})),first=hasil[0],d={...S,no:nomor(),tgl:new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}),hasil};
   h=`<span class="tag">Pengumuman Kelas</span><h1 style="margin-top:10px">Selamat, kamu diterima!</h1>${card(d,true)}
   <div class="sheet letter"><div class="kepsek">${KEPSEK}<div class="bubble">Halo ${esc(S.nama)}, kamu masuk Jurusan ${esc(first.j)} di Kelas ${first.k} (${KELAS[first.k]}). ${first.k===1?"Kita mulai dari dasar dulu, pelan tapi pasti.":first.k===2?"Dasarmu sudah ada. Sekarang saatnya praktik dan bangun portofolio.":"Kamu sudah siap. Kita rapikan portofolio dan mulai cari peluang."} Naik kelas lewat tugas simulasi di Ruang Kelas, ya.</div></div>
-  <div class="next"><h2>Tugas pertamamu di Ruang Kelas</h2><p style="margin:0 0 14px">${esc(BRIEF[first.raw])}</p><button id="ulang" class="ghost" style="color:#fff;border-color:#fff">Ulangi tes</button></div><div class="save" id="save" role="status">Menyimpan hasil tes…</div></div>`;
+  <div style="margin-top:18px"><button id="ulang" class="ghost">Ulangi tes</button></div><div class="save" id="save" role="status">Menyimpan hasil tes…</div></div>`;
   setTimeout(()=>simpan(d),0)}
  app.innerHTML=h;
  const f=document.getElementById("foto");if(f)f.onchange=async e=>{const file=e.target.files[0];if(!file)return;try{S.foto=await kecilkanFoto(file)}catch{S.foto=""}};
