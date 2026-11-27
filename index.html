@@ -69,11 +69,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .card .foot{border-top:2.5px dashed #141414;padding:10px 18px;display:flex;justify-content:space-between;font-size:13px;gap:8px;flex-wrap:wrap}
 .stamp{font:700 20px Gaegu,cursive;color:#d7263d;border:2.5px solid #d7263d;border-radius:8px;padding:0 8px;transform:rotate(-6deg)}
 .letter{margin-top:26px}
-.follow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
-.follow a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 12px;text-align:center;font-weight:800;text-decoration:none;color:#141414;background:var(--org);border:2.5px solid #141414;border-radius:14px 16px 12px 15px;box-shadow:3px 4px 0 #141414}
-.follow a+a{background:var(--pink)}
-.follow a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-@media(max-width:340px){.follow{grid-template-columns:1fr}}
 .next{margin-top:18px;background:var(--blue);color:#fff;border-radius:16px;padding:18px;border:3px solid var(--ink)}
 .next h2{font-size:26px}
 .sample{margin-top:40px}
@@ -205,8 +200,7 @@ function render(){const st=steps(),cur=st[step],pct=Math.round(step/(st.length-1
   h=`<span class="tag">Pengumuman Kelas</span><h1 style="margin-top:10px">Selamat, kamu diterima!</h1>${card(d,true)}
   <div class="sharebar"><button type="button" id="unduh">Simpan gambar</button><button type="button" id="bagi" class="alt">Share ke Instagram</button></div><p class="note sharemsg" id="sharemsg" role="status"></p>
   <div class="sheet letter"><div class="kepsek">${KEPSEK}<div class="bubble">Halo ${esc(S.nama)}, kamu masuk Jurusan ${esc(first.j)} di Kelas ${first.k} (${KELAS[first.k]}). ${first.k===1?"Kita mulai dari dasar dulu, pelan tapi pasti.":first.k===2?"Dasarmu sudah ada. Sekarang saatnya praktik dan bangun portofolio.":"Kamu sudah siap. Kita rapikan portofolio dan mulai cari peluang."} Stay tune ya! Info kelas berikutnya diumumkan di Instagram dan TikTok @sekolahsetelahkerja, jadi jangan lupa follow.</div></div>
-  <div class="follow"><a href="https://www.instagram.com/sekolahsetelahkerja/" target="_blank" rel="noopener">Follow Instagram</a><a href="https://www.tiktok.com/@sekolahsetelahkerja" target="_blank" rel="noopener">Follow TikTok</a></div>
-  <div style="margin-top:14px"><button id="ulang" class="ghost">Ulangi tes</button></div><div class="save" id="save" role="status">Menyimpan hasil tes…</div></div>`;
+  <div style="margin-top:18px"><button id="ulang" class="ghost">Ulangi tes</button></div><div class="save" id="save" role="status">Menyimpan hasil tes…</div></div>`;
   lastD=d;blobKartu=null;setTimeout(()=>{simpan(d);siapkanKartu()},0)}
  app.innerHTML=h;
  const f=document.getElementById("foto");if(f)f.onchange=async e=>{const file=e.target.files[0];if(!file)return;try{S.foto=await kecilkanFoto(file)}catch{S.foto=""}};
