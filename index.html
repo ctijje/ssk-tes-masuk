@@ -69,6 +69,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .card .foot{border-top:2.5px dashed #141414;padding:10px 18px;display:flex;justify-content:space-between;font-size:13px;gap:8px;flex-wrap:wrap}
 .stamp{font:700 20px Gaegu,cursive;color:#d7263d;border:2.5px solid #d7263d;border-radius:8px;padding:0 8px;transform:rotate(-6deg)}
 .letter{margin-top:26px}
+.follow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.follow a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 12px;text-align:center;font-weight:800;text-decoration:none;color:#141414;background:var(--org);border:2.5px solid #141414;border-radius:14px 16px 12px 15px;box-shadow:3px 4px 0 #141414}
+.follow a+a{background:var(--pink)}
+.follow a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media(max-width:340px){.follow{grid-template-columns:1fr}}
 .next{margin-top:18px;background:var(--blue);color:#fff;border-radius:16px;padding:18px;border:3px solid var(--ink)}
 .next h2{font-size:26px}
 .sample{margin-top:40px}
@@ -99,6 +104,18 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @keyframes pop{from{transform:scale(.92) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
 .card.anim{animation:pop .45s ease-out}
+/* Simpan / share Kartu Murid */
+.sharebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px;margin:20px auto 0}
+.sharebar button{font-size:15px;padding:10px 12px}
+.sharebar .alt{background:var(--pink)}
+.sharemsg{max-width:520px;margin:8px auto 0;text-align:center;min-height:20px}
+.story{position:fixed;left:-10000px;top:0;width:400px;min-height:711.12px;background:#1f3fd1;padding:22px 24px;display:flex;flex-direction:column;justify-content:center;gap:14px;font-family:Nunito,sans-serif}
+.story .st-tag{align-self:center;background:#ff7a1a;color:#141414;border:2px solid #141414;border-radius:999px;padding:2px 14px;font-weight:800;font-size:14px}
+.story .st-h{font:700 29px/1.05 Gaegu,cursive;color:#fff;text-align:center}
+.story .st-f{color:#fff;text-align:center;font-weight:800;font-size:14px;line-height:1.5}
+.story .card{flex:none;width:100%;box-shadow:6px 7px 0 #141414}
+.story .card .top{padding:10px 14px}.story .card .top b{font-size:22px;white-space:nowrap}.story .card .top span{font-size:12px;white-space:nowrap}
+.story .card .body{grid-template-columns:96px minmax(0,1fr);padding:14px 16px}.story .photo{width:96px;height:120px}.story .card dl{gap:0}.story .card dd{margin:0 0 2px}.story .card dt{font-size:12px}.story .majors{padding:0 16px 12px}.story .major{padding:6px 12px}.story .card .foot{padding:8px 16px}
 </style>
 </head>
 <body>
@@ -120,6 +137,34 @@ async function kirim(row){
 /* foto dikecilkan ke maks 320px JPEG supaya ringan dikirim dari HP */
 function kecilkanFoto(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const m=320,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.8))};im.src=fr.result};fr.readAsDataURL(file)})}
 let terkirim=null; /* id sesi supaya hasil yang sama tidak dikirim dua kali */
+/* ===== Kartu Murid jadi gambar Story 1080x1920 ===== */
+let lastD=null,blobKartu=null;
+const SITE="ctijje.github.io/ssk-tes-masuk";
+function muatH2C(){return window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function buatKartu(){
+ await muatH2C();if(document.fonts)await document.fonts.ready;
+ const el=document.createElement("div");el.className="story";
+ el.innerHTML=`<span class="st-tag">Tes Masuk</span><div class="st-h">Aku resmi jadi Murid<br>Sekolah Setelah Kerja!</div>${card(lastD,false)}<div class="st-f">Ikut tes masukmu di<br>${SITE}<br>@sekolahsetelahkerja</div>`;
+ document.body.appendChild(el);
+ try{const c=await html2canvas(el,{scale:2.7,backgroundColor:"#1f3fd1",logging:false});return await new Promise(r=>c.toBlob(r,"image/png"))}
+ finally{el.remove()}
+}
+/* dibuat duluan saat halaman hasil muncul, supaya tombol share langsung jalan (Safari butuh klik yang "segar") */
+function siapkanKartu(){if(!lastD)return;const d=lastD;blobKartu=buatKartu().catch(e=>{console.error(e);return null}).then(b=>{if(lastD!==d)return null;return b});return blobKartu}
+function namaFile(){return "kartu-murid-"+((lastD&&lastD.user)||"ssk").replace(/[^a-z0-9]+/gi,"").toLowerCase()+".png"}
+function pesan(t){const m=document.getElementById("sharemsg");if(m)m.textContent=t}
+function simpanFile(blob){const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=namaFile();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
+async function ambilBlob(){pesan("Menyiapkan gambar…");const b=await(blobKartu||siapkanKartu());if(!b){pesan("Gambar gagal dibuat. Coba lagi, atau screenshot kartunya ya.");blobKartu=null}return b}
+async function unduhKartu(){const b=await ambilBlob();if(!b)return;simpanFile(b);pesan("Gambar tersimpan. Upload ke Story dan tag @sekolahsetelahkerja ya!")}
+async function bagiKartu(){
+ const b=await ambilBlob();if(!b)return;
+ const file=new File([b],namaFile(),{type:"image/png"});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],text:"Aku resmi jadi Murid Sekolah Setelah Kerja! Ikut tes masukmu di "+SITE+" @sekolahsetelahkerja"});pesan("Pilih Instagram (Story atau Feed), lalu tag @sekolahsetelahkerja ya!");return}
+  catch(e){if(e.name==="AbortError"){pesan("");return}}
+ }
+ simpanFile(b);pesan("Gambar sudah tersimpan. Buka Instagram, buat Story, pilih gambar ini, lalu tag @sekolahsetelahkerja.");
+}
 const KEPSEK=`<svg viewBox="0 0 120 120" aria-label="Kepala Sekolah"><g fill="none" stroke="#141414" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 118c2-26 16-38 38-38s36 12 38 38" fill="#1f3fd1"/><path d="M50 82l10 14 10-14" fill="#fff"/><path d="M60 96v20" stroke="#ff7a1a" stroke-width="5"/><path d="M33 48c-1-20 10-32 27-32s29 12 27 32c-1 16-12 26-27 26S34 64 33 48z" fill="#ffd9b8"/><path d="M31 40c4-18 16-26 31-25 15 1 26 10 27 24-8-6-20-10-34-8-9 1-17 4-24 9z" fill="#141414"/><circle cx="48" cy="48" r="8" fill="#fff"/><circle cx="72" cy="48" r="8" fill="#fff"/><path d="M56 48h8"/><circle cx="48" cy="49" r="2" fill="#141414"/><circle cx="72" cy="49" r="2" fill="#141414"/><path d="M50 62c6 5 14 5 20 0"/><circle cx="40" cy="58" r="4" fill="#ff8fb8" stroke="none"/><circle cx="80" cy="58" r="4" fill="#ff8fb8" stroke="none"/></g></svg>`;
 const JUR={
  Marketing:["Saya paham siapa target audiens sebuah produk dan apa yang mereka butuhkan.","Saya pernah membuat konten atau iklan dan melihat hasilnya (reach, klik, penjualan).","Saya bisa menyusun rencana konten satu bulan untuk sebuah brand."],
@@ -158,12 +203,16 @@ function render(){const st=steps(),cur=st[step],pct=Math.round(step/(st.length-1
  else if(cur==="porto"){h=`<div class="sheet"><div class="bar"><i style="width:${pct}%"></i></div><span class="tag">Cek Portofolio</span><p class="q" style="margin-top:12px">Apakah kamu punya contoh hasil kerja yang bisa ditunjukkan?</p><div class="opts">${PORTO.map(x=>`<label class="opt"><input type="radio" name="porto" value="${x}" ${S.porto===x?"checked":""}>${x}</label>`).join("")}</div><div class="err" id="err"></div><div class="nav"><button class="ghost" data-go="-1">Kembali</button><button data-go="1">Lihat hasil</button></div></div>`}
  else{const hasil=S.jur.map(j=>({j:j==="Lainnya"&&S.lain?S.lain:j,raw:j,k:kelasOf(j)})),first=hasil[0],d={...S,no:nomor(),tgl:new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}),hasil};
   h=`<span class="tag">Pengumuman Kelas</span><h1 style="margin-top:10px">Selamat, kamu diterima!</h1>${card(d,true)}
-  <div class="sheet letter"><div class="kepsek">${KEPSEK}<div class="bubble">Halo ${esc(S.nama)}, kamu masuk Jurusan ${esc(first.j)} di Kelas ${first.k} (${KELAS[first.k]}). ${first.k===1?"Kita mulai dari dasar dulu, pelan tapi pasti.":first.k===2?"Dasarmu sudah ada. Sekarang saatnya praktik dan bangun portofolio.":"Kamu sudah siap. Kita rapikan portofolio dan mulai cari peluang."} Naik kelas lewat tugas simulasi di Ruang Kelas, ya.</div></div>
-  <div style="margin-top:18px"><button id="ulang" class="ghost">Ulangi tes</button></div><div class="save" id="save" role="status">Menyimpan hasil tes…</div></div>`;
-  setTimeout(()=>simpan(d),0)}
+  <div class="sharebar"><button type="button" id="unduh">Simpan gambar</button><button type="button" id="bagi" class="alt">Share ke Instagram</button></div><p class="note sharemsg" id="sharemsg" role="status"></p>
+  <div class="sheet letter"><div class="kepsek">${KEPSEK}<div class="bubble">Halo ${esc(S.nama)}, kamu masuk Jurusan ${esc(first.j)} di Kelas ${first.k} (${KELAS[first.k]}). ${first.k===1?"Kita mulai dari dasar dulu, pelan tapi pasti.":first.k===2?"Dasarmu sudah ada. Sekarang saatnya praktik dan bangun portofolio.":"Kamu sudah siap. Kita rapikan portofolio dan mulai cari peluang."} Stay tune ya! Info kelas berikutnya diumumkan di Instagram dan TikTok @sekolahsetelahkerja, jadi jangan lupa follow.</div></div>
+  <div class="follow"><a href="https://www.instagram.com/sekolahsetelahkerja/" target="_blank" rel="noopener">Follow Instagram</a><a href="https://www.tiktok.com/@sekolahsetelahkerja" target="_blank" rel="noopener">Follow TikTok</a></div>
+  <div style="margin-top:14px"><button id="ulang" class="ghost">Ulangi tes</button></div><div class="save" id="save" role="status">Menyimpan hasil tes…</div></div>`;
+  lastD=d;blobKartu=null;setTimeout(()=>{simpan(d);siapkanKartu()},0)}
  app.innerHTML=h;
  const f=document.getElementById("foto");if(f)f.onchange=async e=>{const file=e.target.files[0];if(!file)return;try{S.foto=await kecilkanFoto(file)}catch{S.foto=""}};
  app.querySelectorAll('input[name=jur]').forEach(c=>c.onchange=()=>{document.getElementById("lainBox").hidden=!app.querySelector('input[value=Lainnya]').checked});
+ const dl=document.getElementById("unduh");if(dl)dl.onclick=unduhKartu;
+ const sh=document.getElementById("bagi");if(sh)sh.onclick=bagiKartu;
  const u=document.getElementById("ulang");if(u)u.onclick=()=>{S={nama:"",user:"",kota:"",status:"",tujuan:"",lain:"",foto:"",jur:[],skor:{},porto:""};terkirim=null;step=0;render();window.scrollTo(0,0)};
  if(cur.startsWith("q:"))app.querySelectorAll('input[name=sk]').forEach(r=>r.onchange=()=>{save();setTimeout(()=>{step++;render()},180)});
 }
@@ -189,7 +238,7 @@ function save(){const cur=steps()[step];
  if(cur==="porto"){const r=app.querySelector('input[name=porto]:checked');S.porto=r?r.value:"";return S.porto?"":"Pilih salah satu jawaban."}
  return ""}
 app.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const g=+b.dataset.go;if(g>0){const m=save();if(m){document.getElementById("err").textContent=m;return}}else save();step=Math.max(0,step+g);render();window.scrollTo({top:0})});
-void (0&&card({nama:"Rina Kusuma",user:"rinakusuma",no:"SSK20264821",kota:"Bandung",tgl:"27 November 2026",foto:"",hasil:[{j:"Lead Generation",k:1},{j:"AI",k:2}]})+`<div class="sheet letter"><div class="kepsek">${KEPSEK}<div class="bubble">Halo Rina, kamu masuk Jurusan Lead Generation di Kelas 1 (Kelas Dasar). Kita mulai dari dasar dulu, pelan tapi pasti. Naik kelas lewat tugas simulasi di Ruang Kelas, ya.</div></div><div class="next"><h2>Tugas pertamamu di Ruang Kelas</h2><p style="margin:0">${BRIEF["Lead Generation"]}</p></div></div>`);
+void (0&&card({nama:"Rina Kusuma",user:"rinakusuma",no:"SSK20264821",kota:"Bandung",tgl:"27 November 2026",foto:"",hasil:[{j:"Lead Generation",k:1},{j:"AI",k:2}]})+`<div class="sheet letter"><div class="kepsek">${KEPSEK}<div class="bubble">Halo Rina, kamu masuk Jurusan Lead Generation di Kelas 1 (Kelas Dasar). Kita mulai dari dasar dulu, pelan tapi pasti. Stay tune ya! Info kelas berikutnya diumumkan di Instagram dan TikTok @sekolahsetelahkerja, jadi jangan lupa follow.</div></div><div class="next"><h2>Tugas pertamamu di Ruang Kelas</h2><p style="margin:0">${BRIEF["Lead Generation"]}</p></div></div>`);
 render();
 }
 </script>
