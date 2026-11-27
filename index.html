@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tes Masuk SSK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hangat, main sekolah, ringan
+   IDEA: lembar formulir pendaftaran sekolah dan kartu pelajar
+   PICTURE: Kepala Sekolah ilustrasi crayon, lalu Kartu Murid
+   COLOUR and TYPE: kertas krem, biru kobalt, oranye, pink, hitam; Gaegu + Nunito
+   LAYOUT: satu kolom tenang, satu pertanyaan per layar */
+/* Warna tanpa light-dark() supaya aman di HP Android/iPhone lama */
+:root{color-scheme:light;--bg:#fff6e6;--paper:#ffffff;--ink:#141414;--blue:#1f3fd1;--blue2:#1f3fd1;--org:#ff7a1a;--pink:#ff8fb8;--mute:#5b5b5b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101734;--paper:#18224a;--ink:#f5f1e8;--blue2:#7d95ff;--mute:#b9bfd8}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101734;--paper:#18224a;--ink:#f5f1e8;--blue2:#7d95ff;--mute:#b9bfd8}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.hand{font-family:Gaegu,"Comic Sans MS",cursive;font-weight:700;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px);margin:0 0 8px;color:var(--blue2)}
+h2{font-size:32px;margin:0 0 6px}
+header{background:var(--blue);color:#fff;padding:14px max(5vw,16px);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-family:Gaegu,cursive;font-size:26px}
+header a{color:#fff;font-weight:700}
+main{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,48px) 16px 64px}
+.sheet{background:var(--paper);border:3px solid var(--ink);border-radius:18px 22px 16px 24px;padding:clamp(20px,4vw,36px);box-shadow:6px 7px 0 var(--ink)}
+.kepsek{display:flex;gap:18px;align-items:center;margin-bottom:18px}
+.kepsek svg{flex:none;width:120px;height:120px}
+.bubble{background:var(--pink);color:#141414;border:2.5px solid #141414;border-radius:16px 20px 18px 14px;padding:12px 16px;font-weight:700}
+.bar{height:14px;border:2.5px solid var(--ink);border-radius:10px;overflow:hidden;margin-bottom:20px}
+.bar i{display:block;height:100%;background:var(--org);transition:width .3s}
+label.f{display:block;font-weight:800;margin:14px 0 6px}
+input[type=text],select{width:100%;font:16px Nunito,sans-serif;padding:12px 14px;border:2.5px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink)}
+.opts{display:grid;gap:10px;margin-top:10px}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border:2.5px solid var(--ink);border-radius:14px;cursor:pointer;font-weight:700;background:var(--bg)}
+.opt input{width:20px;height:20px;accent-color:var(--blue)}
+.opt:has(input:checked){background:var(--blue);color:#fff}
+.scale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.scale .opt{justify-content:center;flex-direction:column;gap:2px;text-align:center;font-size:13px}
+.scale .opt b{font-size:24px;font-family:Gaegu,cursive}
+.scale input{position:absolute;opacity:0}
+.q{font-size:20px;font-weight:800;margin:4px 0 12px}
+.tag{display:inline-block;background:var(--org);color:#141414;font-weight:800;padding:2px 12px;border-radius:999px;border:2px solid #141414;font-size:14px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+button{font:800 17px Nunito,sans-serif;min-height:48px;padding:10px 22px;border:2.5px solid #141414;border-radius:14px 16px 12px 15px;cursor:pointer;background:var(--org);color:#141414;box-shadow:3px 4px 0 #141414}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--ink);box-shadow:none}
+button:focus-visible,.opt:focus-within,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.err{color:#d7263d;font-weight:700;min-height:22px;margin-top:8px}
+.note{color:var(--mute);font-size:14px}
+/* Kartu Murid */
+.card{max-width:520px;margin:0 auto;background:#fff;color:#141414;border:3px solid #141414;border-radius:20px;overflow:hidden;box-shadow:7px 8px 0 #141414}
+.card .top{background:var(--blue);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .top b{font-family:Gaegu,cursive;font-size:24px}
+.card .body{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:18px}
+.photo{width:110px;height:136px;border:2.5px solid #141414;border-radius:12px;background:var(--pink);display:grid;place-items:center;overflow:hidden;font:700 44px Gaegu,cursive}
+.photo img{width:100%;height:100%;object-fit:cover}
+.card dl{margin:0;display:grid;gap:4px}
+.card dt{font-size:13px;color:#555}
+.card dd{margin:0 0 4px;font-weight:800}
+.card .name{font:700 30px/1 Gaegu,cursive;margin-bottom:4px}
+.majors{padding:0 18px 16px;display:grid;gap:8px}
+.major{display:flex;justify-content:space-between;align-items:center;border:2.5px solid #141414;border-radius:12px;padding:8px 12px;font-weight:800;gap:8px}
+.major span{background:var(--org);border:2px solid #141414;border-radius:999px;padding:0 12px;white-space:nowrap;font-family:Gaegu,cursive;font-size:20px}
+.card .foot{border-top:2.5px dashed #141414;padding:10px 18px;display:flex;justify-content:space-between;font-size:13px;gap:8px;flex-wrap:wrap}
+.stamp{font:700 20px Gaegu,cursive;color:#d7263d;border:2.5px solid #d7263d;border-radius:8px;padding:0 8px;transform:rotate(-6deg)}
+.letter{margin-top:26px}
+.next{margin-top:18px;background:var(--blue);color:#fff;border-radius:16px;padding:18px;border:3px solid var(--ink)}
+.next h2{font-size:26px}
+.sample{margin-top:40px}
+input[type=file]{width:100%;font:15px Nunito,sans-serif;padding:10px;border:2.5px dashed var(--ink);border-radius:12px;background:var(--bg);color:var(--ink)}
+input[type=file]::file-selector-button{font:800 15px Nunito,sans-serif;margin-right:10px;padding:8px 14px;border:2px solid #141414;border-radius:10px;background:var(--pink);color:#141414}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+.save{margin-top:14px;font-weight:700;font-size:14px;padding:10px 14px;border-radius:12px;border:2px solid var(--ink);background:var(--paper)}
+.save.ok{border-color:#1a8f4a;color:#1a8f4a}.save.bad{border-color:#d7263d;color:#d7263d}
+.save button{margin-top:8px;min-height:40px;font-size:15px;padding:6px 16px}
+@media(max-width:600px){
+ header{padding:12px 16px}header b{font-size:22px}
+ main{padding:16px 12px 40px}
+ .sheet{padding:18px 16px;box-shadow:4px 5px 0 var(--ink);border-radius:14px 16px 12px 18px}
+ .kepsek{gap:12px;align-items:flex-start}.kepsek svg{width:72px;height:72px}
+ .bubble{font-size:15px;padding:10px 12px}
+ h2{font-size:27px}.q{font-size:18px}
+ .scale{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scale .opt{min-height:72px;font-size:13px}
+ .nav{position:sticky;bottom:0;margin:20px -16px -18px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--paper);border-top:2px dashed var(--ink);border-radius:0 0 12px 18px}
+ .nav button{flex:1;padding:10px 12px}
+ .nav span:empty{display:none}
+ .card{box-shadow:4px 5px 0 #141414}
+ .card .body{grid-template-columns:86px minmax(0,1fr);gap:12px;padding:14px}.photo{width:86px;height:108px}
+ .card .name{font-size:26px}
+ .major{font-size:14px}.major span{font-size:17px;padding:0 10px}
+ .next{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes pop{from{transform:scale(.92) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
+.card.anim{animation:pop .45s ease-out}
+</style>
+</head>
+<body>
+<header><b>Sekolah Setelah Kerja</b></header>
+<main>
+  <div id="app"></div>
+</main>
+<script>
+{
+/* ===== SUPABASE ===== isi ANON KEY dari Project Settings > API Keys (anon / publishable) */
+const SB_URL="https://oqifuiuuiazgazhjazih.supabase.co";
+const SB_KEY="sb_publishable_KDdB3WiGLOmFmlEN4XMFfg_mA0Vy1GU";
+const SB_TABLE="ssk_tes_masuk";
+async function kirim(row){
+ if(!SB_KEY||SB_KEY.startsWith("ISI_"))throw new Error("Anon key Supabase belum diisi.");
+ const r=await fetch(`${SB_URL}/rest/v1/${SB_TABLE}`,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)});
+ if(!r.ok)throw new Error((await r.text())||("HTTP "+r.status));
+}
+/* foto dikecilkan ke maks 320px JPEG supaya ringan dikirim dari HP */
+function kecilkanFoto(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const m=320,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.8))};im.src=fr.result};fr.readAsDataURL(file)})}
+let terkirim=null; /* id sesi supaya hasil yang sama tidak dikirim dua kali */
+const KEPSEK=`<svg viewBox="0 0 120 120" aria-label="Kepala Sekolah"><g fill="none" stroke="#141414" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 118c2-26 16-38 38-38s36 12 38 38" fill="#1f3fd1"/><path d="M50 82l10 14 10-14" fill="#fff"/><path d="M60 96v20" stroke="#ff7a1a" stroke-width="5"/><path d="M33 48c-1-20 10-32 27-32s29 12 27 32c-1 16-12 26-27 26S34 64 33 48z" fill="#ffd9b8"/><path d="M31 40c4-18 16-26 31-25 15 1 26 10 27 24-8-6-20-10-34-8-9 1-17 4-24 9z" fill="#141414"/><circle cx="48" cy="48" r="8" fill="#fff"/><circle cx="72" cy="48" r="8" fill="#fff"/><path d="M56 48h8"/><circle cx="48" cy="49" r="2" fill="#141414"/><circle cx="72" cy="49" r="2" fill="#141414"/><path d="M50 62c6 5 14 5 20 0"/><circle cx="40" cy="58" r="4" fill="#ff8fb8" stroke="none"/><circle cx="80" cy="58" r="4" fill="#ff8fb8" stroke="none"/></g></svg>`;
+const JUR={
+ Marketing:["Saya paham siapa target audiens sebuah produk dan apa yang mereka butuhkan.","Saya pernah membuat konten atau iklan dan melihat hasilnya (reach, klik, penjualan).","Saya bisa menyusun rencana konten satu bulan untuk sebuah brand."],
+ AI:["Saya rutin memakai ChatGPT, Claude, atau Gemini untuk pekerjaan.","Saya bisa menulis prompt yang jelas, lalu mengecek dan merapikan hasilnya.","Saya pernah membuat alur kerja otomatis dengan bantuan AI."],
+ "Lead Generation":["Saya tahu cara menentukan klien ideal untuk sebuah bisnis.","Saya bisa mencari calon klien dan kontaknya lewat LinkedIn, Google Maps, atau tools lain.","Saya pernah mengirim pesan penawaran ke calon klien dan mencatatnya di sheet atau CRM."],
+ "Admin/VA":["Saya nyaman memakai Google Workspace atau Microsoft Office.","Saya terbiasa mengatur jadwal, email, dan dokumen dengan teliti.","Saya pernah membantu pekerjaan admin untuk orang lain atau klien."],
+ Lainnya:["Saya paham dasar skill yang ingin saya pelajari dan tools utamanya.","Saya pernah praktik skill ini, walau hanya untuk diri sendiri.","Saya pernah mengerjakan skill ini untuk orang lain."]
+};
+const SCALE=["Belum sama sekali","Sedikit","Cukup bisa","Sangat bisa"];
+const STATUS=["Kerja","Kuliah","Cari kerja","Ibu rumah tangga","Freelance","Lainnya"];
+const TUJUAN=["Full time / remote job","Penghasilan tambahan","Ganti karier"];
+const PORTO=["Belum ada","Ada tapi belum rapi","Ada dan siap dikirim"];
+const KELAS={1:"Kelas Dasar",2:"Kelas Praktik",3:"Kelas Siap Kerja"};
+const BRIEF={Marketing:"Buat 3 ide konten Instagram untuk toko kopi lokal.",AI:"Pakai AI untuk merangkum 1 artikel jadi 5 poin untuk klien.","Lead Generation":"Cari 10 calon klien ideal untuk agensi desain di Jakarta.","Admin/VA":"Rapikan jadwal meeting satu minggu untuk klien fiktif.",Lainnya:"Tulis 1 tugas kecil dari skill pilihanmu dan kerjakan dalam 30 menit."};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S={nama:"",user:"",kota:"",status:"",tujuan:"",lain:"",foto:"",jur:[],skor:{},porto:""},step=0;
+const app=document.getElementById("app");
+function steps(){const a=["welcome","data","jurusan"];S.jur.forEach(j=>JUR[j].forEach((_,i)=>a.push("q:"+j+":"+i)));a.push("porto","hasil");return a}
+function kelasOf(j){const t=JUR[j].reduce((s,_,i)=>s+(S.skor[j+i]||1),0),p=PORTO.indexOf(S.porto);if(t>=10&&p===2)return 3;if(t>=7&&p>=1)return 2;return 1}
+function nomor(){let h=0;for(const c of S.nama+S.user)h=(h*31+c.charCodeAt(0))%9000;return "SSK"+new Date().getFullYear()+String(h+1000)}
+function card(d,anim){const ini=esc((d.nama||"?").trim().charAt(0).toUpperCase());return `<div class="card${anim?" anim":""}"><div class="top"><b>Kartu Murid</b><span>Sekolah Setelah Kerja</span></div><div class="body"><div class="photo">${d.foto?`<img src="${esc(d.foto)}" alt="">`:ini}</div><div><div class="name">${esc(d.nama)}</div><dl><dt>Username</dt><dd>@${esc(d.user.replace(/^@/,""))}</dd><dt>Nomor Induk</dt><dd>${esc(d.no)}</dd><dt>Kota</dt><dd>${esc(d.kota)}</dd></dl></div></div><div class="majors">${d.hasil.map(h=>`<div class="major">Jurusan ${esc(h.j)}<span>Kelas ${h.k}</span></div>`).join("")}</div><div class="foot"><span>Tanggal masuk: ${esc(d.tgl)}</span><span class="stamp">DITERIMA</span></div></div>`}
+function render(){const st=steps(),cur=st[step],pct=Math.round(step/(st.length-1)*100);let h="";
+ if(cur==="welcome"){h=`<div class="sheet"><div class="kepsek">${KEPSEK}<div class="bubble">Selamat datang, calon Murid! Saya Kepala Sekolah. Isi tes singkat ini supaya kami tahu jurusan dan kelas yang pas untukmu.</div></div><h1>Tes Masuk</h1><p>Sekitar 5 menit. Tidak ada jawaban benar atau salah. Jawab jujur sesuai kondisimu sekarang.</p><div class="nav"><span></span><button data-go="1">Mulai tes</button></div></div>`}
+ else if(cur==="data"){h=`<div class="sheet"><div class="bar"><i style="width:${pct}%"></i></div><span class="tag">Formulir Pendaftaran</span><h2 style="margin-top:10px">Data Murid</h2>
+ <label class="f" for="nama">Nama</label><input type="text" id="nama" value="${esc(S.nama)}" autocomplete="name" autocapitalize="words" enterkeyhint="next">
+ <label class="f" for="user">Username @</label><input type="text" id="user" value="${esc(S.user)}" placeholder="@namakamu" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next">
+ <label class="f" for="foto">Foto (opsional)</label><input type="file" id="foto" accept="image/*">${S.foto?`<p class="note" style="margin:6px 0 0">Foto sudah dipilih.</p>`:""}
+ <label class="f" for="kota">Kota</label><input type="text" id="kota" value="${esc(S.kota)}" autocomplete="address-level2" autocapitalize="words" enterkeyhint="done">
+ <label class="f" for="status">Status sekarang</label><select id="status"><option value="">Pilih status</option>${STATUS.map(x=>`<option ${S.status===x?"selected":""}>${x}</option>`).join("")}</select>
+ <label class="f">Tujuan</label><div class="opts">${TUJUAN.map(x=>`<label class="opt"><input type="radio" name="tujuan" value="${x}" ${S.tujuan===x?"checked":""}>${x}</label>`).join("")}</div>
+ <div class="err" id="err"></div><div class="nav"><button class="ghost" data-go="-1">Kembali</button><button data-go="1">Lanjut</button></div></div>`}
+ else if(cur==="jurusan"){h=`<div class="sheet"><div class="bar"><i style="width:${pct}%"></i></div><span class="tag">Penjurusan</span><h2 style="margin-top:10px">Pilih jurusan</h2><p class="note">Boleh pilih lebih dari satu.</p><div class="opts">${Object.keys(JUR).map(x=>`<label class="opt"><input type="checkbox" name="jur" value="${x}" ${S.jur.includes(x)?"checked":""}>${x}</label>`).join("")}</div>
+ <div id="lainBox" ${S.jur.includes("Lainnya")?"":"hidden"}><label class="f" for="lain">Skill apa yang ingin kamu pelajari?</label><input type="text" id="lain" value="${esc(S.lain)}"></div>
+ <div class="err" id="err"></div><div class="nav"><button class="ghost" data-go="-1">Kembali</button><button data-go="1">Lanjut</button></div></div>`}
+ else if(cur.startsWith("q:")){const[,j,i]=cur.split(":"),key=j+i,v=S.skor[key];h=`<div class="sheet"><div class="bar"><i style="width:${pct}%"></i></div><span class="tag">Cek Diri: ${esc(j==="Lainnya"&&S.lain?S.lain:j)}</span><p class="note">Soal ${+i+1} dari ${JUR[j].length}</p><p class="q">${esc(JUR[j][i])}</p><div class="scale">${SCALE.map((x,n)=>`<label class="opt"><input type="radio" name="sk" value="${n+1}" ${v===n+1?"checked":""}><b>${n+1}</b>${x}</label>`).join("")}</div><div class="err" id="err"></div><div class="nav"><button class="ghost" data-go="-1">Kembali</button><button data-go="1">Lanjut</button></div></div>`}
+ else if(cur==="porto"){h=`<div class="sheet"><div class="bar"><i style="width:${pct}%"></i></div><span class="tag">Cek Portofolio</span><p class="q" style="margin-top:12px">Apakah kamu punya contoh hasil kerja yang bisa ditunjukkan?</p><div class="opts">${PORTO.map(x=>`<label class="opt"><input type="radio" name="porto" value="${x}" ${S.porto===x?"checked":""}>${x}</label>`).join("")}</div><div class="err" id="err"></div><div class="nav"><button class="ghost" data-go="-1">Kembali</button><button data-go="1">Lihat hasil</button></div></div>`}
+ else{const hasil=S.jur.map(j=>({j:j==="Lainnya"&&S.lain?S.lain:j,raw:j,k:kelasOf(j)})),first=hasil[0],d={...S,no:nomor(),tgl:new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}),hasil};
+  h=`<span class="tag">Pengumuman Kelas</span><h1 style="margin-top:10px">Selamat, kamu diterima!</h1>${card(d,true)}
+  <div class="sheet letter"><div class="kepsek">${KEPSEK}<div class="bubble">Halo ${esc(S.nama)}, kamu masuk Jurusan ${esc(first.j)} di Kelas ${first.k} (${KELAS[first.k]}). ${first.k===1?"Kita mulai dari dasar dulu, pelan tapi pasti.":first.k===2?"Dasarmu sudah ada. Sekarang saatnya praktik dan bangun portofolio.":"Kamu sudah siap. Kita rapikan portofolio dan mulai cari peluang."} Naik kelas lewat tugas simulasi di Ruang Kelas, ya.</div></div>
+  <div class="next"><h2>Tugas pertamamu di Ruang Kelas</h2><p style="margin:0 0 14px">${esc(BRIEF[first.raw])}</p><button id="ulang" class="ghost" style="color:#fff;border-color:#fff">Ulangi tes</button></div><div class="save" id="save" role="status">Menyimpan hasil tes…</div></div>`;
+  setTimeout(()=>simpan(d),0)}
+ app.innerHTML=h;
+ const f=document.getElementById("foto");if(f)f.onchange=async e=>{const file=e.target.files[0];if(!file)return;try{S.foto=await kecilkanFoto(file)}catch{S.foto=""}};
+ app.querySelectorAll('input[name=jur]').forEach(c=>c.onchange=()=>{document.getElementById("lainBox").hidden=!app.querySelector('input[value=Lainnya]').checked});
+ const u=document.getElementById("ulang");if(u)u.onclick=()=>{S={nama:"",user:"",kota:"",status:"",tujuan:"",lain:"",foto:"",jur:[],skor:{},porto:""};terkirim=null;step=0;render();window.scrollTo(0,0)};
+ if(cur.startsWith("q:"))app.querySelectorAll('input[name=sk]').forEach(r=>r.onchange=()=>{save();setTimeout(()=>{step++;render()},180)});
+}
+async function simpan(d){
+ const box=document.getElementById("save");if(!box)return;
+ const kunci=JSON.stringify([S.nama,S.user,S.jur,S.skor,S.porto]);
+ if(terkirim===kunci){box.className="save ok";box.textContent="Hasil tes sudah tersimpan.";return}
+ box.className="save";box.textContent="Menyimpan hasil tes…";
+ const skor={};S.jur.forEach(j=>{skor[j]=JUR[j].map((_,i)=>S.skor[j+i]||null)});
+ try{
+  await kirim({nama:S.nama,username:S.user.replace(/^@/,""),kota:S.kota,status:S.status,tujuan:S.tujuan,skill_lain:S.lain||null,foto:S.foto||null,jurusan:S.jur,skor,portofolio:S.porto,hasil:d.hasil.map(h=>({jurusan:h.raw,label:h.j,kelas:h.k,nama_kelas:KELAS[h.k]})),nomor_induk:d.no,user_agent:navigator.userAgent.slice(0,300)});
+  terkirim=kunci;box.className="save ok";box.textContent="Hasil tes tersimpan. Sampai jumpa di Ruang Kelas!";
+ }catch(err){
+  console.error(err);box.className="save bad";box.innerHTML=`Hasil belum tersimpan (${SB_KEY.startsWith("ISI_")?"anon key Supabase belum diisi":"cek koneksi internet"}).<br><button type="button" id="coba">Coba kirim lagi</button>`;
+  document.getElementById("coba").onclick=()=>simpan(d);
+ }
+}
+function val(id){const e=document.getElementById(id);return e?e.value.trim():""}
+function save(){const cur=steps()[step];
+ if(cur==="data"){S.nama=val("nama");S.user=val("user");S.kota=val("kota");S.status=val("status");const t=app.querySelector('input[name=tujuan]:checked');S.tujuan=t?t.value:"";return S.nama&&S.user&&S.kota&&S.status&&S.tujuan?"":"Lengkapi nama, username, kota, status, dan tujuan dulu ya."}
+ if(cur==="jurusan"){S.jur=[...app.querySelectorAll('input[name=jur]:checked')].map(x=>x.value);S.lain=val("lain");return S.jur.length?"":"Pilih minimal satu jurusan."}
+ if(cur.startsWith("q:")){const[,j,i]=cur.split(":"),r=app.querySelector('input[name=sk]:checked');if(r)S.skor[j+i]=+r.value;return r?"":"Pilih salah satu angka dulu."}
+ if(cur==="porto"){const r=app.querySelector('input[name=porto]:checked');S.porto=r?r.value:"";return S.porto?"":"Pilih salah satu jawaban."}
+ return ""}
+app.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const g=+b.dataset.go;if(g>0){const m=save();if(m){document.getElementById("err").textContent=m;return}}else save();step=Math.max(0,step+g);render();window.scrollTo({top:0})});
+void (0&&card({nama:"Rina Kusuma",user:"rinakusuma",no:"SSK20264821",kota:"Bandung",tgl:"27 November 2026",foto:"",hasil:[{j:"Lead Generation",k:1},{j:"AI",k:2}]})+`<div class="sheet letter"><div class="kepsek">${KEPSEK}<div class="bubble">Halo Rina, kamu masuk Jurusan Lead Generation di Kelas 1 (Kelas Dasar). Kita mulai dari dasar dulu, pelan tapi pasti. Naik kelas lewat tugas simulasi di Ruang Kelas, ya.</div></div><div class="next"><h2>Tugas pertamamu di Ruang Kelas</h2><p style="margin:0">${BRIEF["Lead Generation"]}</p></div></div>`);
+render();
+}
+</script>
+</body>
+</html>
