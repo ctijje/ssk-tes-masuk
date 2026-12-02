@@ -185,7 +185,7 @@ const WA_BTN=`<a class="wa" href="${WA}" target="_blank" rel="noopener">Join Por
 const KELAS={1:"Kelas Dasar",2:"Kelas Praktik",3:"Kelas Siap Kerja"};
 const BRIEF={Marketing:"Buat 3 ide konten Instagram untuk toko kopi lokal.",AI:"Pakai AI untuk merangkum 1 artikel jadi 5 poin untuk klien.","Lead Generation":"Cari 10 calon klien ideal untuk agensi desain di Jakarta.","Admin/VA":"Rapikan jadwal meeting satu minggu untuk klien fiktif.",Lainnya:"Tulis 1 tugas kecil dari skill pilihanmu dan kerjakan dalam 30 menit."};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let S={nama:"",user:"",kota:"",status:"",tujuan:"",lain:"",foto:"",jur:[],skor:{},porto:"",spp:""},step=0;
+let S={nama:"",user:"",kota:"",status:"",tujuan:[],lain:"",foto:"",jur:[],skor:{},porto:"",spp:""},step=0;
 const app=document.getElementById("app");
 function steps(){const a=["welcome","data","jurusan"];S.jur.forEach(j=>JUR[j].forEach((_,i)=>a.push("q:"+j+":"+i)));a.push("porto","spp","hasil");return a}
 function kelasOf(j){const t=JUR[j].reduce((s,_,i)=>s+(S.skor[j+i]||1),0),p=PORTO.indexOf(S.porto);if(t>=10&&p===2)return 3;if(t>=7&&p>=1)return 2;return 1}
@@ -199,7 +199,7 @@ function render(){const st=steps(),cur=st[step],pct=Math.round(step/(st.length-1
  <label class="f" for="foto">Foto (opsional)</label><input type="file" id="foto" accept="image/*">${S.foto?`<p class="note" style="margin:6px 0 0">Foto sudah dipilih.</p>`:""}
  <label class="f" for="kota">Kota</label><input type="text" id="kota" value="${esc(S.kota)}" autocomplete="address-level2" autocapitalize="words" enterkeyhint="done">
  <label class="f" for="status">Status sekarang</label><select id="status"><option value="">Pilih status</option>${STATUS.map(x=>`<option ${S.status===x?"selected":""}>${x}</option>`).join("")}</select>
- <label class="f">Tujuan</label><div class="opts">${TUJUAN.map(x=>`<label class="opt"><input type="radio" name="tujuan" value="${x}" ${S.tujuan===x?"checked":""}>${x}</label>`).join("")}</div>
+ <label class="f">Tujuan</label><p class="note" style="margin:0 0 6px">Boleh pilih lebih dari satu.</p><div class="opts">${TUJUAN.map(x=>`<label class="opt"><input type="checkbox" name="tujuan" value="${x}" ${S.tujuan.includes(x)?"checked":""}>${x}</label>`).join("")}</div>
  <div class="err" id="err"></div><div class="nav"><button class="ghost" data-go="-1">Kembali</button><button data-go="1">Lanjut</button></div></div>`}
  else if(cur==="jurusan"){h=`<div class="sheet"><div class="bar"><i style="width:${pct}%"></i></div><span class="tag">Penjurusan</span><h2 style="margin-top:10px">Pilih jurusan</h2><p class="note">Boleh pilih lebih dari satu.</p><div class="opts">${Object.keys(JUR).map(x=>`<label class="opt"><input type="checkbox" name="jur" value="${x}" ${S.jur.includes(x)?"checked":""}>${x}</label>`).join("")}</div>
  <div id="lainBox" ${S.jur.includes("Lainnya")?"":"hidden"}><label class="f" for="lain">Skill apa yang ingin kamu pelajari?</label><input type="text" id="lain" value="${esc(S.lain)}"></div>
@@ -219,7 +219,7 @@ function render(){const st=steps(),cur=st[step],pct=Math.round(step/(st.length-1
  app.querySelectorAll('input[name=jur]').forEach(c=>c.onchange=()=>{document.getElementById("lainBox").hidden=!app.querySelector('input[value=Lainnya]').checked});
  const dl=document.getElementById("unduh");if(dl)dl.onclick=unduhKartu;
  const sh=document.getElementById("bagi");if(sh)sh.onclick=bagiKartu;
- const u=document.getElementById("ulang");if(u)u.onclick=()=>{S={nama:"",user:"",kota:"",status:"",tujuan:"",lain:"",foto:"",jur:[],skor:{},porto:"",spp:""};terkirim=null;step=0;render();window.scrollTo(0,0)};
+ const u=document.getElementById("ulang");if(u)u.onclick=()=>{S={nama:"",user:"",kota:"",status:"",tujuan:[],lain:"",foto:"",jur:[],skor:{},porto:"",spp:""};terkirim=null;step=0;render();window.scrollTo(0,0)};
  if(cur.startsWith("q:"))app.querySelectorAll('input[name=sk]').forEach(r=>r.onchange=()=>{save();setTimeout(()=>{step++;render()},180)});
 }
 async function simpan(d){
@@ -229,7 +229,7 @@ async function simpan(d){
  box.className="save";box.textContent="Menyimpan hasil tes…";
  const skor={};S.jur.forEach(j=>{skor[j]=JUR[j].map((_,i)=>S.skor[j+i]||null)});
  try{
-  await kirim({nama:S.nama,username:S.user.replace(/^@/,""),kota:S.kota,status:S.status,tujuan:S.tujuan,skill_lain:S.lain||null,foto:S.foto||null,jurusan:S.jur,skor,portofolio:S.porto,spp:S.spp,hasil:d.hasil.map(h=>({jurusan:h.raw,label:h.j,kelas:h.k,nama_kelas:KELAS[h.k]})),nomor_induk:d.no,user_agent:navigator.userAgent.slice(0,300)});
+  await kirim({nama:S.nama,username:S.user.replace(/^@/,""),kota:S.kota,status:S.status,tujuan:S.tujuan.join(", "),skill_lain:S.lain||null,foto:S.foto||null,jurusan:S.jur,skor,portofolio:S.porto,spp:S.spp,hasil:d.hasil.map(h=>({jurusan:h.raw,label:h.j,kelas:h.k,nama_kelas:KELAS[h.k]})),nomor_induk:d.no,user_agent:navigator.userAgent.slice(0,300)});
   terkirim=kunci;box.className="save ok";box.textContent="Hasil tes tersimpan. Sampai jumpa di Ruang Kelas!";
  }catch(err){
   console.error(err);box.className="save bad";box.innerHTML=`Hasil belum tersimpan (${SB_KEY.startsWith("ISI_")?"anon key Supabase belum diisi":"cek koneksi internet"}).<br><button type="button" id="coba">Coba kirim lagi</button>`;
@@ -238,7 +238,7 @@ async function simpan(d){
 }
 function val(id){const e=document.getElementById(id);return e?e.value.trim():""}
 function save(){const cur=steps()[step];
- if(cur==="data"){S.nama=val("nama");S.user=val("user");S.kota=val("kota");S.status=val("status");const t=app.querySelector('input[name=tujuan]:checked');S.tujuan=t?t.value:"";return S.nama&&S.user&&S.kota&&S.status&&S.tujuan?"":"Lengkapi nama, username, kota, status, dan tujuan dulu ya."}
+ if(cur==="data"){S.nama=val("nama");S.user=val("user");S.kota=val("kota");S.status=val("status");S.tujuan=[...app.querySelectorAll('input[name=tujuan]:checked')].map(x=>x.value);return S.nama&&S.user&&S.kota&&S.status&&S.tujuan.length?"":"Lengkapi nama, username, kota, status, dan tujuan dulu ya."}
  if(cur==="jurusan"){S.jur=[...app.querySelectorAll('input[name=jur]:checked')].map(x=>x.value);S.lain=val("lain");return S.jur.length?"":"Pilih minimal satu jurusan."}
  if(cur.startsWith("q:")){const[,j,i]=cur.split(":"),r=app.querySelector('input[name=sk]:checked');if(r)S.skor[j+i]=+r.value;return r?"":"Pilih salah satu angka dulu."}
  if(cur==="porto"){const r=app.querySelector('input[name=porto]:checked');S.porto=r?r.value:"";return S.porto?"":"Pilih salah satu jawaban."}
