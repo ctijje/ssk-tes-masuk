@@ -71,6 +71,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .letter{margin-top:26px}
 .next{margin-top:18px;background:var(--blue);color:#fff;border-radius:16px;padding:18px;border:3px solid var(--ink)}
 .next h2{font-size:26px}
+.wa{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:12px;padding:10px 18px;border:2.5px solid #141414;border-radius:14px 16px 12px 15px;background:#25d366;color:#141414;font-weight:800;text-decoration:none;box-shadow:3px 4px 0 #141414}
+.wa:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.portal{margin-top:18px;background:var(--paper);border:2.5px dashed var(--ink);border-radius:16px;padding:16px}
+.portal h2{font-size:24px;margin:0 0 4px}
 .sample{margin-top:40px}
 input[type=file]{width:100%;font:15px Nunito,sans-serif;padding:10px;border:2.5px dashed var(--ink);border-radius:12px;background:var(--bg);color:var(--ink)}
 input[type=file]::file-selector-button{font:800 15px Nunito,sans-serif;margin-right:10px;padding:8px 14px;border:2px solid #141414;border-radius:10px;background:var(--pink);color:#141414}
@@ -127,7 +131,10 @@ const SB_TABLE="ssk_tes_masuk";
 async function kirim(row){
  if(!SB_KEY||SB_KEY.startsWith("ISI_"))throw new Error("Anon key Supabase belum diisi.");
  const r=await fetch(`${SB_URL}/rest/v1/${SB_TABLE}`,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)});
- if(!r.ok)throw new Error((await r.text())||("HTTP "+r.status));
+ if(!r.ok){const t=await r.text();
+  /* kolom spp belum ada di tabel: kirim ulang tanpa spp supaya data lain tetap masuk */
+  if("spp" in row&&/spp/.test(t)){const{spp,...rest}=row;return kirim(rest)}
+  throw new Error(t||("HTTP "+r.status))}
 }
 /* foto dikecilkan ke maks 320px JPEG supaya ringan dikirim dari HP */
 function kecilkanFoto(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const m=320,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.8))};im.src=fr.result};fr.readAsDataURL(file)})}
@@ -172,12 +179,15 @@ const SCALE=["Belum sama sekali","Sedikit","Cukup bisa","Sangat bisa"];
 const STATUS=["Kerja","Kuliah","Cari kerja","Ibu rumah tangga","Freelance","Lainnya"];
 const TUJUAN=["Full time / remote job","Penghasilan tambahan","Ganti karier"];
 const PORTO=["Belum ada","Ada tapi belum rapi","Ada dan siap dikirim"];
+const SPP=["Rp29rb sampai Rp49rb","Rp49rb sampai Rp69rb","Rp99rb","Di atas Rp99rb","Join Portal Belajar GRATIS dulu"];
+const WA="https://chat.whatsapp.com/CJZnXGyVgoL84jzTbXOpA1";
+const WA_BTN=`<a class="wa" href="${WA}" target="_blank" rel="noopener">Join Portal Belajar GRATIS di WhatsApp</a>`;
 const KELAS={1:"Kelas Dasar",2:"Kelas Praktik",3:"Kelas Siap Kerja"};
 const BRIEF={Marketing:"Buat 3 ide konten Instagram untuk toko kopi lokal.",AI:"Pakai AI untuk merangkum 1 artikel jadi 5 poin untuk klien.","Lead Generation":"Cari 10 calon klien ideal untuk agensi desain di Jakarta.","Admin/VA":"Rapikan jadwal meeting satu minggu untuk klien fiktif.",Lainnya:"Tulis 1 tugas kecil dari skill pilihanmu dan kerjakan dalam 30 menit."};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let S={nama:"",user:"",kota:"",status:"",tujuan:"",lain:"",foto:"",jur:[],skor:{},porto:""},step=0;
+let S={nama:"",user:"",kota:"",status:"",tujuan:"",lain:"",foto:"",jur:[],skor:{},porto:"",spp:""},step=0;
 const app=document.getElementById("app");
-function steps(){const a=["welcome","data","jurusan"];S.jur.forEach(j=>JUR[j].forEach((_,i)=>a.push("q:"+j+":"+i)));a.push("porto","hasil");return a}
+function steps(){const a=["welcome","data","jurusan"];S.jur.forEach(j=>JUR[j].forEach((_,i)=>a.push("q:"+j+":"+i)));a.push("porto","spp","hasil");return a}
 function kelasOf(j){const t=JUR[j].reduce((s,_,i)=>s+(S.skor[j+i]||1),0),p=PORTO.indexOf(S.porto);if(t>=10&&p===2)return 3;if(t>=7&&p>=1)return 2;return 1}
 function nomor(){let h=0;for(const c of S.nama+S.user)h=(h*31+c.charCodeAt(0))%9000;return "SSK"+new Date().getFullYear()+String(h+1000)}
 function card(d,anim){const ini=esc((d.nama||"?").trim().charAt(0).toUpperCase());return `<div class="card${anim?" anim":""}"><div class="top"><b>Kartu Murid</b><span>Sekolah Setelah Kerja</span></div><div class="body"><div class="photo">${d.foto?`<img src="${esc(d.foto)}" alt="">`:ini}</div><div><div class="name">${esc(d.nama)}</div><dl><dt>Username</dt><dd>@${esc(d.user.replace(/^@/,""))}</dd><dt>Nomor Induk</dt><dd>${esc(d.no)}</dd><dt>Kota</dt><dd>${esc(d.kota)}</dd></dl></div></div><div class="majors">${d.hasil.map(h=>`<div class="major">Jurusan ${esc(h.j)}<span>Kelas ${h.k}</span></div>`).join("")}</div><div class="foot"><span>Tanggal masuk: ${esc(d.tgl)}</span><span class="stamp">DITERIMA</span></div></div>`}
@@ -195,11 +205,13 @@ function render(){const st=steps(),cur=st[step],pct=Math.round(step/(st.length-1
  <div id="lainBox" ${S.jur.includes("Lainnya")?"":"hidden"}><label class="f" for="lain">Skill apa yang ingin kamu pelajari?</label><input type="text" id="lain" value="${esc(S.lain)}"></div>
  <div class="err" id="err"></div><div class="nav"><button class="ghost" data-go="-1">Kembali</button><button data-go="1">Lanjut</button></div></div>`}
  else if(cur.startsWith("q:")){const[,j,i]=cur.split(":"),key=j+i,v=S.skor[key];h=`<div class="sheet"><div class="bar"><i style="width:${pct}%"></i></div><span class="tag">Cek Diri: ${esc(j==="Lainnya"&&S.lain?S.lain:j)}</span><p class="note">Soal ${+i+1} dari ${JUR[j].length}</p><p class="q">${esc(JUR[j][i])}</p><div class="scale">${SCALE.map((x,n)=>`<label class="opt"><input type="radio" name="sk" value="${n+1}" ${v===n+1?"checked":""}><b>${n+1}</b>${x}</label>`).join("")}</div><div class="err" id="err"></div><div class="nav"><button class="ghost" data-go="-1">Kembali</button><button data-go="1">Lanjut</button></div></div>`}
- else if(cur==="porto"){h=`<div class="sheet"><div class="bar"><i style="width:${pct}%"></i></div><span class="tag">Cek Portofolio</span><p class="q" style="margin-top:12px">Apakah kamu punya contoh hasil kerja yang bisa ditunjukkan?</p><div class="opts">${PORTO.map(x=>`<label class="opt"><input type="radio" name="porto" value="${x}" ${S.porto===x?"checked":""}>${x}</label>`).join("")}</div><div class="err" id="err"></div><div class="nav"><button class="ghost" data-go="-1">Kembali</button><button data-go="1">Lihat hasil</button></div></div>`}
+ else if(cur==="porto"){h=`<div class="sheet"><div class="bar"><i style="width:${pct}%"></i></div><span class="tag">Cek Portofolio</span><p class="q" style="margin-top:12px">Apakah kamu punya contoh hasil kerja yang bisa ditunjukkan?</p><div class="opts">${PORTO.map(x=>`<label class="opt"><input type="radio" name="porto" value="${x}" ${S.porto===x?"checked":""}>${x}</label>`).join("")}</div><div class="err" id="err"></div><div class="nav"><button class="ghost" data-go="-1">Kembali</button><button data-go="1">Lanjut</button></div></div>`}
+ else if(cur==="spp"){h=`<div class="sheet"><div class="bar"><i style="width:${pct}%"></i></div><span class="tag">Uang Sekolah (SPP)</span><p class="q" style="margin-top:12px">Kalau ada Private Group atau uang sekolah (SPP), kamu mau bayar berapa untuk sekali bayar?</p><div class="opts">${SPP.map(x=>`<label class="opt"><input type="radio" name="spp" value="${x}" ${S.spp===x?"checked":""}>${x}</label>`).join("")}</div><div class="portal"><h2>Portal Belajar GRATIS</h2><p class="note" style="margin:0">Grup WhatsApp untuk diskusi dan tanya tanya tugas. Gratis, siapa saja boleh join.</p>${WA_BTN}</div><div class="err" id="err"></div><div class="nav"><button class="ghost" data-go="-1">Kembali</button><button data-go="1">Lihat hasil</button></div></div>`}
  else{const hasil=S.jur.map(j=>({j:j==="Lainnya"&&S.lain?S.lain:j,raw:j,k:kelasOf(j)})),first=hasil[0],d={...S,no:nomor(),tgl:new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}),hasil};
   h=`<span class="tag">Pengumuman Kelas</span><h1 style="margin-top:10px">Selamat, kamu diterima!</h1>${card(d,true)}
   <div class="sharebar"><button type="button" id="unduh">Simpan gambar</button><button type="button" id="bagi" class="alt">Share ke Instagram</button></div><p class="note sharemsg" id="sharemsg" role="status"></p>
   <div class="sheet letter"><div class="kepsek">${KEPSEK}<div class="bubble">Halo ${esc(S.nama)}, kamu masuk Jurusan ${esc(first.j)} di Kelas ${first.k} (${KELAS[first.k]}). ${first.k===1?"Kita mulai dari dasar dulu, pelan tapi pasti.":first.k===2?"Dasarmu sudah ada. Sekarang saatnya praktik dan bangun portofolio.":"Kamu sudah siap. Kita rapikan portofolio dan mulai cari peluang."} Stay tune ya! Info kelas berikutnya diumumkan di Instagram dan TikTok @sekolahsetelahkerja, jadi jangan lupa follow.</div></div>
+  <div class="portal"><h2>Sambil nunggu kelas dibuka</h2><p class="note" style="margin:0">Masuk Portal Belajar GRATIS untuk diskusi dan tanya tanya tugas bareng murid lain.</p>${WA_BTN}</div>
   <div style="margin-top:18px"><button id="ulang" class="ghost">Ulangi tes</button></div><div class="save" id="save" role="status">Menyimpan hasil tes…</div></div>`;
   lastD=d;blobKartu=null;setTimeout(()=>{simpan(d);siapkanKartu()},0)}
  app.innerHTML=h;
@@ -207,17 +219,17 @@ function render(){const st=steps(),cur=st[step],pct=Math.round(step/(st.length-1
  app.querySelectorAll('input[name=jur]').forEach(c=>c.onchange=()=>{document.getElementById("lainBox").hidden=!app.querySelector('input[value=Lainnya]').checked});
  const dl=document.getElementById("unduh");if(dl)dl.onclick=unduhKartu;
  const sh=document.getElementById("bagi");if(sh)sh.onclick=bagiKartu;
- const u=document.getElementById("ulang");if(u)u.onclick=()=>{S={nama:"",user:"",kota:"",status:"",tujuan:"",lain:"",foto:"",jur:[],skor:{},porto:""};terkirim=null;step=0;render();window.scrollTo(0,0)};
+ const u=document.getElementById("ulang");if(u)u.onclick=()=>{S={nama:"",user:"",kota:"",status:"",tujuan:"",lain:"",foto:"",jur:[],skor:{},porto:"",spp:""};terkirim=null;step=0;render();window.scrollTo(0,0)};
  if(cur.startsWith("q:"))app.querySelectorAll('input[name=sk]').forEach(r=>r.onchange=()=>{save();setTimeout(()=>{step++;render()},180)});
 }
 async function simpan(d){
  const box=document.getElementById("save");if(!box)return;
- const kunci=JSON.stringify([S.nama,S.user,S.jur,S.skor,S.porto]);
+ const kunci=JSON.stringify([S.nama,S.user,S.jur,S.skor,S.porto,S.spp]);
  if(terkirim===kunci){box.className="save ok";box.textContent="Hasil tes sudah tersimpan.";return}
  box.className="save";box.textContent="Menyimpan hasil tes…";
  const skor={};S.jur.forEach(j=>{skor[j]=JUR[j].map((_,i)=>S.skor[j+i]||null)});
  try{
-  await kirim({nama:S.nama,username:S.user.replace(/^@/,""),kota:S.kota,status:S.status,tujuan:S.tujuan,skill_lain:S.lain||null,foto:S.foto||null,jurusan:S.jur,skor,portofolio:S.porto,hasil:d.hasil.map(h=>({jurusan:h.raw,label:h.j,kelas:h.k,nama_kelas:KELAS[h.k]})),nomor_induk:d.no,user_agent:navigator.userAgent.slice(0,300)});
+  await kirim({nama:S.nama,username:S.user.replace(/^@/,""),kota:S.kota,status:S.status,tujuan:S.tujuan,skill_lain:S.lain||null,foto:S.foto||null,jurusan:S.jur,skor,portofolio:S.porto,spp:S.spp,hasil:d.hasil.map(h=>({jurusan:h.raw,label:h.j,kelas:h.k,nama_kelas:KELAS[h.k]})),nomor_induk:d.no,user_agent:navigator.userAgent.slice(0,300)});
   terkirim=kunci;box.className="save ok";box.textContent="Hasil tes tersimpan. Sampai jumpa di Ruang Kelas!";
  }catch(err){
   console.error(err);box.className="save bad";box.innerHTML=`Hasil belum tersimpan (${SB_KEY.startsWith("ISI_")?"anon key Supabase belum diisi":"cek koneksi internet"}).<br><button type="button" id="coba">Coba kirim lagi</button>`;
@@ -230,6 +242,7 @@ function save(){const cur=steps()[step];
  if(cur==="jurusan"){S.jur=[...app.querySelectorAll('input[name=jur]:checked')].map(x=>x.value);S.lain=val("lain");return S.jur.length?"":"Pilih minimal satu jurusan."}
  if(cur.startsWith("q:")){const[,j,i]=cur.split(":"),r=app.querySelector('input[name=sk]:checked');if(r)S.skor[j+i]=+r.value;return r?"":"Pilih salah satu angka dulu."}
  if(cur==="porto"){const r=app.querySelector('input[name=porto]:checked');S.porto=r?r.value:"";return S.porto?"":"Pilih salah satu jawaban."}
+ if(cur==="spp"){const r=app.querySelector('input[name=spp]:checked');S.spp=r?r.value:"";return S.spp?"":"Pilih salah satu jawaban."}
  return ""}
 app.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const g=+b.dataset.go;if(g>0){const m=save();if(m){document.getElementById("err").textContent=m;return}}else save();step=Math.max(0,step+g);render();window.scrollTo({top:0})});
 void (0&&card({nama:"Rina Kusuma",user:"rinakusuma",no:"SSK20264821",kota:"Bandung",tgl:"27 November 2026",foto:"",hasil:[{j:"Lead Generation",k:1},{j:"AI",k:2}]})+`<div class="sheet letter"><div class="kepsek">${KEPSEK}<div class="bubble">Halo Rina, kamu masuk Jurusan Lead Generation di Kelas 1 (Kelas Dasar). Kita mulai dari dasar dulu, pelan tapi pasti. Stay tune ya! Info kelas berikutnya diumumkan di Instagram dan TikTok @sekolahsetelahkerja, jadi jangan lupa follow.</div></div><div class="next"><h2>Tugas pertamamu di Ruang Kelas</h2><p style="margin:0">${BRIEF["Lead Generation"]}</p></div></div>`);
