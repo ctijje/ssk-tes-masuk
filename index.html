@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PJ6LZCFL');</script>
+<!-- End Google Tag Manager -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tes Masuk SSK</title>
@@ -118,6 +121,9 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PJ6LZCFL" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <header><b>Sekolah Setelah Kerja</b></header>
 <main>
   <div id="app"></div>
@@ -138,6 +144,8 @@ async function kirim(row){
 }
 /* foto dikecilkan ke maks 320px JPEG supaya ringan dikirim dari HP */
 function kecilkanFoto(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const m=320,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.8))};im.src=fr.result};fr.readAsDataURL(file)})}
+/* event ke GTM dataLayer */
+function track(event,params){try{(window.dataLayer=window.dataLayer||[]).push({event,...(params||{})})}catch(e){}}
 let terkirim=null; /* id sesi supaya hasil yang sama tidak dikirim dua kali */
 /* ===== Kartu Murid jadi gambar Story 1080x1920 ===== */
 let lastD=null,blobKartu=null;
@@ -157,12 +165,12 @@ function namaFile(){return "kartu-murid-"+((lastD&&lastD.user)||"ssk").replace(/
 function pesan(t){const m=document.getElementById("sharemsg");if(m)m.textContent=t}
 function simpanFile(blob){const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=namaFile();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
 async function ambilBlob(){pesan("Menyiapkan gambar…");const b=await(blobKartu||siapkanKartu());if(!b){pesan("Gambar gagal dibuat. Coba lagi, atau screenshot kartunya ya.");blobKartu=null}return b}
-async function unduhKartu(){const b=await ambilBlob();if(!b)return;simpanFile(b);pesan("Gambar tersimpan. Upload ke Story dan tag @sekolahsetelahkerja ya!")}
+async function unduhKartu(){const b=await ambilBlob();if(!b)return;track("kartu_simpan");simpanFile(b);pesan("Gambar tersimpan. Upload ke Story dan tag @sekolahsetelahkerja ya!")}
 async function bagiKartu(){
  const b=await ambilBlob();if(!b)return;
  const file=new File([b],namaFile(),{type:"image/png"});
  if(navigator.canShare&&navigator.canShare({files:[file]})){
-  try{await navigator.share({files:[file],text:"Aku resmi jadi Murid Sekolah Setelah Kerja! Ikut tes masukmu di "+SITE+" @sekolahsetelahkerja"});pesan("Pilih Instagram (Story atau Feed), lalu tag @sekolahsetelahkerja ya!");return}
+  track("kartu_share");try{await navigator.share({files:[file],text:"Aku resmi jadi Murid Sekolah Setelah Kerja! Ikut tes masukmu di "+SITE+" @sekolahsetelahkerja"});pesan("Pilih Instagram (Story atau Feed), lalu tag @sekolahsetelahkerja ya!");return}
   catch(e){if(e.name==="AbortError"){pesan("");return}}
  }
  simpanFile(b);pesan("Gambar sudah tersimpan. Buka Instagram, buat Story, pilih gambar ini, lalu tag @sekolahsetelahkerja.");
@@ -230,7 +238,7 @@ async function simpan(d){
  const skor={};S.jur.forEach(j=>{skor[j]=JUR[j].map((_,i)=>S.skor[j+i]||null)});
  try{
   await kirim({nama:S.nama,username:S.user.replace(/^@/,""),kota:S.kota,status:S.status,tujuan:S.tujuan.join(", "),skill_lain:S.lain||null,foto:S.foto||null,jurusan:S.jur,skor,portofolio:S.porto,spp:S.spp,hasil:d.hasil.map(h=>({jurusan:h.raw,label:h.j,kelas:h.k,nama_kelas:KELAS[h.k]})),nomor_induk:d.no,user_agent:navigator.userAgent.slice(0,300)});
-  terkirim=kunci;box.className="save ok";box.textContent="Hasil tes tersimpan.";
+  terkirim=kunci;track("tes_selesai",{jurusan:S.jur.join(", "),kelas:d.hasil.map(h=>h.j+": "+h.k).join(" | "),spp:S.spp,tujuan:S.tujuan.join(", ")});box.className="save ok";box.textContent="Hasil tes tersimpan.";
  }catch(err){
   console.error(err);box.className="save bad";box.innerHTML=`Hasil belum tersimpan (${SB_KEY.startsWith("ISI_")?"anon key Supabase belum diisi":"cek koneksi internet"}).<br><button type="button" id="coba">Coba kirim lagi</button>`;
   document.getElementById("coba").onclick=()=>simpan(d);
@@ -244,7 +252,7 @@ function save(){const cur=steps()[step];
  if(cur==="porto"){const r=app.querySelector('input[name=porto]:checked');S.porto=r?r.value:"";return S.porto?"":"Pilih salah satu jawaban."}
  if(cur==="spp"){const r=app.querySelector('input[name=spp]:checked');S.spp=r?r.value:"";return S.spp?"":"Pilih salah satu jawaban."}
  return ""}
-app.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const g=+b.dataset.go;if(g>0){const m=save();if(m){document.getElementById("err").textContent=m;return}}else save();step=Math.max(0,step+g);render();window.scrollTo({top:0})});
+app.addEventListener("click",e=>{const w=e.target.closest("a.wa");if(w){track("join_portal",{lokasi:steps()[step]});return}const b=e.target.closest("[data-go]");if(!b)return;const g=+b.dataset.go;if(g>0&&steps()[step]==="welcome")track("tes_mulai");if(g>0){const m=save();if(m){document.getElementById("err").textContent=m;return}}else save();step=Math.max(0,step+g);render();window.scrollTo({top:0})});
 void (0&&card({nama:"Rina Kusuma",user:"rinakusuma",no:"SSK20264821",kota:"Bandung",tgl:"27 November 2026",foto:"",hasil:[{j:"Lead Generation",k:1},{j:"AI",k:2}]})+`<div class="sheet letter"><div class="kepsek">${KEPSEK}<div class="bubble">Halo Rina, kamu masuk Jurusan Lead Generation di Kelas 1 (Kelas Dasar). Kita mulai dari dasar dulu, pelan tapi pasti. Stay tune ya! Info kelas berikutnya diumumkan di Instagram dan TikTok @sekolahsetelahkerja, jadi jangan lupa follow.</div></div><div class="next"><h2>Tugas pertamamu di Ruang Kelas</h2><p style="margin:0">${BRIEF["Lead Generation"]}</p></div></div>`);
 render();
 }
